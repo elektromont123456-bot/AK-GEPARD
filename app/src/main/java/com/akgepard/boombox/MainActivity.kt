@@ -187,13 +187,13 @@ class MainActivity : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             val label = TextView(this).apply {
-                text = "${eq.getCenterFreq(i) / 1000}k"
+                text = "${eq.getCenterFreq(i.toShort()) / 1000}k"
                 textSize = 9f
                 setTextColor(0xFF9AA3AE.toInt())
             }
             val bar = SeekBar(this).apply {
                 max = maxLevel - minLevel
-                progress = eq.getBandLevel(i) - minLevel
+                progress = eq.getBandLevel(i.toShort()) - minLevel
                 setOnSeekBarChangeListener(simpleSeek { p ->
                     eq.setBandLevel(i.toShort(), (p + minLevel).toShort())
                 })
