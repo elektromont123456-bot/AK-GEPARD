@@ -110,16 +110,18 @@ class MainActivity : AppCompatActivity() {
 
     private fun startPlayback(uri: Uri) {
         releaseAudio()
-        val mp = MediaPlayer().apply {
-            setDataSource(applicationContext, uri)
-            setOnPreparedListener {
-                start()
+        try {
+            val mp = MediaPlayer()
+            mediaPlayer = mp
+            mp.setDataSource(applicationContext, uri)
+            mp.setOnPreparedListener {
+                it.start()
                 btnPlayPause.text = "PAUSE"
                 tvTrack.text = "AK-GEPARD • ${uri.lastPathSegment ?: "AUDIO TRACK"}"
                 applyVolumeAndBalance()
-                setupEffects(audioSessionId)
+                setupEffects(it.audioSessionId)
             }
-            setOnErrorListener { _, what, extra ->
+            mp.setOnErrorListener { _, what, extra ->
                 Toast.makeText(
                     this@MainActivity,
                     "Формат не поддержан MediaPlayer ($what/$extra). Для WMA/SF2 нужен FFmpeg/FluidSynth.",
@@ -127,9 +129,11 @@ class MainActivity : AppCompatActivity() {
                 ).show()
                 true
             }
-            prepareAsync()
+            mp.prepareAsync()
+        } catch (e: Exception) {
+            releaseAudio()
+            Toast.makeText(this, "Не удалось открыть аудиофайл: ${e.localizedMessage ?: "ошибка чтения"}", Toast.LENGTH_LONG).show()
         }
-        mediaPlayer = mp
     }
 
     private fun setupEffects(sessionId: Int) {
@@ -183,13 +187,13 @@ class MainActivity : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             val label = TextView(this).apply {
-                text = "${eq.getCenterFreq(i) / 1000}k"
+                text = "${eq.getCenterFreq(i.toShort()) / 1000}k"
                 textSize = 9f
                 setTextColor(0xFF9AA3AE.toInt())
             }
             val bar = SeekBar(this).apply {
                 max = maxLevel - minLevel
-                progress = eq.getBandLevel(i) - minLevel
+                progress = eq.getBandLevel(i.toShort()) - minLevel
                 setOnSeekBarChangeListener(simpleSeek { p ->
                     eq.setBandLevel(i.toShort(), (p + minLevel).toShort())
                 })
